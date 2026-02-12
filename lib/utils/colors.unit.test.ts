@@ -81,6 +81,26 @@ describe("generateColorScale", () => {
     }
   });
 
+  // --- Edge cases: various hue ranges ---
+
+  it("should handle a green base color (hue in 120-180° range) correctly", () => {
+    const scale = generateColorScale("#00cc66", "green");
+    const keys = Object.keys(scale);
+    expect(keys).toHaveLength(10);
+    for (const value of Object.values(scale)) {
+      expect(value).toMatch(/^#[0-9a-fA-F]{6}$/);
+    }
+  });
+
+  it("should handle a yellow-green base color (hue in 60-120° range) correctly", () => {
+    const scale = generateColorScale("#88cc00", "lime");
+    const keys = Object.keys(scale);
+    expect(keys).toHaveLength(10);
+    for (const value of Object.values(scale)) {
+      expect(value).toMatch(/^#[0-9a-fA-F]{6}$/);
+    }
+  });
+
   // --- Edge cases: extreme lightness values ---
 
   it("should produce 10 distinct shades when given a very light base color", () => {
@@ -123,6 +143,18 @@ describe("generateColorScale", () => {
 
   it("should throw an error when given a hex with invalid length like #12345", () => {
     expect(() => generateColorScale("#12345", "test")).toThrowError();
+  });
+
+  it("should throw an error when given a 3-digit hex with invalid characters like #xyz", () => {
+    expect(() => generateColorScale("#xyz", "test")).toThrowError(
+      /invalid hex characters/i
+    );
+  });
+
+  it("should throw an error when given a 6-digit hex with invalid characters like #gggggg", () => {
+    expect(() => generateColorScale("#gggggg", "test")).toThrowError(
+      /invalid hex characters/i
+    );
   });
 });
 
